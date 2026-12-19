@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Главная — shooool{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>Управление школой</h1>
+    <p class="muted">Выберите раздел, чтобы просматривать, добавлять, изменять и удалять записи.</p>
+</div>
+<div class="card">
+    <div class="grid">
+        {% for m in metas %}
+        <a href="{{ url_for('list_rows', table=m.name) }}" style="text-decoration:none;color:inherit">
+            <div style="border:1px solid var(--border);border-radius:10px;padding:16px;height:100%;background:#fbfdff">
+                <div style="font-weight:700;margin-bottom:6px">{{ m.title }}</div>
+                <div class="muted">{{ m.columns|length }} полей • таблица {{ m.name }}</div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

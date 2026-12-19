@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — {{ meta.title }}{% endblock %}
+{% block content %}
+<div class="toolbar">
+    <div>
+        <h1 style="margin:0">{{ title }}: {{ meta.title }}</h1>
+    </div>
+    <a class="btn btn-ghost" href="{{ url_for('list_rows', table=meta.name) }}">← Назад к списку</a>
+</div>
+
+<div class="card">
+    <form method="post">
+        <div class="form-grid">
+            {% for col in meta.columns %}
+                {% set label = meta.labels.get(col, col) %}
+                <div>
+                    <label for="f_{{ col }}">{{ label }}
+                        {% if col not in (meta.pk if meta.pk is string else meta.pk) and col != 'id' %}
+                            {% set required = 1 %}
+                        {% endif %}
+                    </label>
+
+                    {% if col in meta.fk_options %}
+                        <select id="f_{{ col }}" name="{{ col }}">
+                            <option value="">— выберите —</option>
+                            {% for val, txt in meta.fk_options[col] %}
+                                <option value="{{ val }}" {% if fields.get(col)|string == val|string %}selected{% endif %}>{{ txt }}</option>
+                            {% endfor %}
+                        </select>
+
+                    {% elif col == 'has_equipment' %}
+                        <select id="f_{{ col }}" name="{{ col }}">
+                            <option value="">—</option>
+                            <option value="true" {% if fields.get(col)|string == 'True' %}selected{% endif %}>Да</option>
+                            <option value="false" {% if fields.get(col)|string == 'False' %}selected{% endif %}>Нет</option>
+                        </select>
+
+                    {% elif col.endswith('_date') or col == 'birth_date' %}
+                        <input id="f_{{ col }}" type="date" name="{{ col }}" value="{{ fields.get(col, '') }}">
+
+                    {% elif col.endswith('_time') %}
+                        <input id="f_{{ col }}" type="time" name="{{ col }}" value="{{ fields.get(col, '') }}">
+
+                    {% elif col in ('grade',) or 'salary' in col or 'seat_count' in col or 'floor' in col or 'class_number' in col or col in ('attendance',) %}
+                        <input id="f_{{ col }}" type="number" name="{{ col }}" step="any" value="{{ fields.get(col, '') }}">
+
+                    {% elif 'address' in col or 'curriculum' in col or 'comment' in col %}
+                        <textarea id="f_{{ col }}" name="{{ col }}">{{ fields.get(col, '') }}</textarea>
+
+                    {% else %}
+                        <input id="f_{{ col }}" type="text" name="{{ col }}" value="{{ fields.get(col, '') }}">
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Сохранить</button>
+            <a class="btn btn-ghost" href="{{ url_for('list_rows', table=meta.name) }}">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
