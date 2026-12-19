@@ -34,7 +34,7 @@ psql -U postgres
 Создайте базу (если её ещё нет):
 
 ```sql
-CREATE DATABASE schooool;
+CREATE DATABASE schoool;
 ```
 
 ---
@@ -44,7 +44,7 @@ CREATE DATABASE schooool;
 Выполните скрипт `schema.sql` внутри вашей базы. В командной строке:
 
 ```bash
-psql -U postgres -d schooool -f schema.sql
+psql -U postgres -d schoool -f schema.sql
 ```
 
 Либо откройте `schema.sql` в pgAdmin и нажмите «Run» (Выполнить).
