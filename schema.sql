@@ -1,174 +1,227 @@
-CREATE TABLE positions (
-    position_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
-    category VARCHAR(100),
-    salary NUMERIC(12, 2) NOT NULL CHECK (salary >= 0)
-);
 
-CREATE TABLE employees (
-    employee_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    last_name VARCHAR(100) NOT NULL,
-    first_name VARCHAR(100) NOT NULL,
-    middle_name VARCHAR(100),
-    position_id INTEGER NOT NULL,
-    specialization VARCHAR(150),
-    birth_date DATE,
-    phone VARCHAR(20),
-    residence_address TEXT,
-    registration_address TEXT,
-    photo TEXT,
-    diploma_number VARCHAR(50),
-    diploma_photo TEXT,
-    passport_series VARCHAR(10),
-    passport_number VARCHAR(20),
+BEGIN;
 
-    CONSTRAINT fk_employee_position
-        FOREIGN KEY (position_id)
-        REFERENCES positions(position_id)
-);
+ALTER TABLE journal
+ALTER COLUMN grade TYPE NUMERIC(5,2);
 
-CREATE TABLE classrooms (
-    classroom_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    room_number VARCHAR(20) NOT NULL,
-    has_equipment BOOLEAN DEFAULT FALSE,
-    floor INTEGER,
-    seat_count INTEGER CHECK (seat_count >= 0),
-    responsible_employee_id INTEGER,
+INSERT INTO positions(name,category,salary) VALUES
+('Директор','Администрация',95000),
+('Заместитель директора','Администрация',80000),
+('Учитель математики','Педагогический состав',65000),
+('Учитель русского языка','Педагогический состав',63000),
+('Учитель литературы','Педагогический состав',62000),
+('Учитель английского языка','Педагогический состав',64000),
+('Учитель истории','Педагогический состав',61000),
+('Учитель биологии','Педагогический состав',61000),
+('Учитель физики','Педагогический состав',65000),
+('Учитель информатики','Педагогический состав',66000),
+('Учитель физкультуры','Педагогический состав',58000),
+('Классный руководитель','Педагогический состав',60000);
 
-    CONSTRAINT fk_classroom_employee
-        FOREIGN KEY (responsible_employee_id)
-        REFERENCES employees(employee_id)
-);
+INSERT INTO employees
+(last_name,first_name,middle_name,position_id,specialization,phone,diploma_number,passport_series,passport_number)
+VALUES
+('Соколов','Андрей','Викторович',(SELECT position_id FROM positions WHERE name='Директор'),'Управление','+7-900-100-00-01','ДИП001','4501','100001'),
+('Морозова','Елена','Павловна',(SELECT position_id FROM positions WHERE name='Заместитель директора'),'Организация учебного процесса','+7-900-100-00-02','ДИП002','4502','100002'),
+('Иванова','Мария','Сергеевна',(SELECT position_id FROM positions WHERE name='Учитель математики'),'Математика','+7-900-100-00-03','ДИП003','4503','100003'),
+('Петров','Дмитрий','Алексеевич',(SELECT position_id FROM positions WHERE name='Учитель русского языка'),'Русский язык','+7-900-100-00-04','ДИП004','4504','100004'),
+('Смирнова','Ольга','Игоревна',(SELECT position_id FROM positions WHERE name='Учитель литературы'),'Литература','+7-900-100-00-05','ДИП005','4505','100005'),
+('Кузнецов','Сергей','Михайлович',(SELECT position_id FROM positions WHERE name='Учитель английского языка'),'Английский язык','+7-900-100-00-06','ДИП006','4506','100006'),
+('Попова','Анна','Владимировна',(SELECT position_id FROM positions WHERE name='Учитель истории'),'История','+7-900-100-00-07','ДИП007','4507','100007'),
+('Васильев','Илья','Романович',(SELECT position_id FROM positions WHERE name='Учитель биологии'),'Биология','+7-900-100-00-08','ДИП008','4508','100008'),
+('Фёдорова','Наталья','Олеговна',(SELECT position_id FROM positions WHERE name='Учитель физики'),'Физика','+7-900-100-00-09','ДИП009','4509','100009'),
+('Николаев','Павел','Евгеньевич',(SELECT position_id FROM positions WHERE name='Учитель информатики'),'Информатика','+7-900-100-00-10','ДИП010','4510','100010'),
+('Орлова','Татьяна','Борисовна',(SELECT position_id FROM positions WHERE name='Учитель физкультуры'),'Физическая культура','+7-900-100-00-11','ДИП011','4511','100011'),
+('Волкова','Ирина','Андреевна',(SELECT position_id FROM positions WHERE name='Классный руководитель'),'Классное руководство','+7-900-100-00-12','ДИП012','4512','100012');
 
-CREATE TABLE subjects (
-    subject_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    subject_name VARCHAR(150) NOT NULL,
-    curriculum TEXT,
-    teacher_id INTEGER NOT NULL,
+INSERT INTO classrooms
+(room_number,has_equipment,floor,seat_count,responsible_employee_id)
+SELECT x.room_no,true,x.fl,30,e.employee_id
+FROM
+(VALUES
+('101',1,'Соколов','Андрей'),
+('102',1,'Морозова','Елена'),
+('201',2,'Иванова','Мария'),
+('202',2,'Петров','Дмитрий'),
+('203',2,'Николаев','Павел'),
+('Спортзал',1,'Орлова','Татьяна')
+) x(room_no,fl,ln,fn)
+JOIN employees e
+ON e.last_name=x.ln AND e.first_name=x.fn;
 
-    CONSTRAINT fk_subject_teacher
-        FOREIGN KEY (teacher_id)
-        REFERENCES employees(employee_id)
-);
+INSERT INTO subjects(subject_name,curriculum,teacher_id)
+SELECT x.subj,'Учебная программа: основные темы и практические задания',e.employee_id
+FROM
+(VALUES
+('Математика','Иванова','Мария'),
+('Русский язык','Петров','Дмитрий'),
+('Литература','Смирнова','Ольга'),
+('Английский язык','Кузнецов','Сергей'),
+('История','Попова','Анна'),
+('Биология','Васильев','Илья'),
+('Физика','Фёдорова','Наталья'),
+('Информатика','Николаев','Павел'),
+('Физическая культура','Орлова','Татьяна'),
+('Обществознание','Морозова','Елена')
+) x(subj,ln,fn)
+JOIN employees e
+ON e.last_name=x.ln AND e.first_name=x.fn;
 
-CREATE TABLE classes (
-    class_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    class_number INTEGER NOT NULL CHECK (class_number BETWEEN 1 AND 11),
-    class_letter CHAR(1) NOT NULL,
-    class_teacher_id INTEGER NOT NULL,
+INSERT INTO classes(class_number,class_letter,class_teacher_id)
+SELECT 7,'А',employee_id
+FROM employees WHERE last_name='Волкова';
 
-    CONSTRAINT fk_class_teacher
-        FOREIGN KEY (class_teacher_id)
-        REFERENCES employees(employee_id),
+INSERT INTO classes(class_number,class_letter,class_teacher_id)
+SELECT 7,'Б',employee_id
+FROM employees WHERE last_name='Морозова';
 
-    CONSTRAINT uq_class UNIQUE (class_number, class_letter)
-);
+DO $$
+DECLARE
+  surnames text[] := ARRAY[
+    'Александров','Борисова','Васильев','Громова','Данилов',
+    'Егорова','Жуков','Зайцева','Ильин','Крылова',
+    'Лебедев','Михайлова','Новиков','Осипова','Павлов',
+    'Романов','Семёнова','Тихонов','Ульянова','Филиппов',
+    'Харитонова','Цветков','Чернова','Шестаков','Щербакова',
+    'Яковлев','Абрамова','Беляев','Виноградова','Гаврилов'
+  ];
 
-CREATE TABLE students (
-    student_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    photo TEXT,
-    last_name VARCHAR(100) NOT NULL,
-    first_name VARCHAR(100) NOT NULL,
-    middle_name VARCHAR(100),
-    gender VARCHAR(10),
-    birth_date DATE,
-    phone VARCHAR(20),
-    registration_address TEXT,
-    residence_address TEXT,
-    passport_series VARCHAR(10),
-    passport_number VARCHAR(20),
-    birth_certificate VARCHAR(50),
-    class_id INTEGER NOT NULL,
+  names text[] := ARRAY[
+    'Артём','Софья','Максим','Алиса','Егор',
+    'Полина','Кирилл','Виктория','Матвей','Дарья',
+    'Тимофей','Ева','Роман','Ксения','Даниил',
+    'Марк','Арина','Никита','Милана','Глеб',
+    'Вероника','Артём','Мария','Иван','Анастасия',
+    'Лев','Екатерина','Денис','Алина','Степан'
+  ];
 
-    CONSTRAINT fk_student_class
-        FOREIGN KEY (class_id)
-        REFERENCES classes(class_id),
+  mids text[] := ARRAY[
+    'Ильич','Денисовна','Олегович','Павловна','Сергеевич',
+    'Андреевна','Романович','Игоревна','Алексеевич','Михайловна',
+    'Владимирович','Олеговна','Дмитриевич','Ильинична','Евгеньевич',
+    'Андреевич','Максимовна','Петрович','Сергеевна','Игоревич',
+    'Романовна','Владиславович','Денисовна','Олегович','Павловна',
+    'Сергеевич','Ильинична','Михайлович','Евгеньевна','Романович'
+  ];
 
-    CONSTRAINT uq_student_passport
-        UNIQUE (passport_series, passport_number)
-);
+  parent_first text[] := ARRAY[
+    'Илья','Марина','Олег','Павла','Сергей',
+    'Анна','Роман','Ирина','Алексей','Елена',
+    'Владимир','Ольга','Дмитрий','Наталья','Евгений',
+    'Андрей','Мария','Пётр','Светлана','Игорь',
+    'Роман','Владислав','Денис','Олег','Павел',
+    'Сергей','Илья','Михаил','Евгений','Роман'
+  ];
 
-CREATE TABLE parents (
-    parent_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    last_name VARCHAR(100) NOT NULL,
-    first_name VARCHAR(100) NOT NULL,
-    middle_name VARCHAR(100),
-    birth_date DATE,
-    phone VARCHAR(20),
-    education VARCHAR(150),
-    workplace VARCHAR(200),
-    registration_address TEXT,
-    residence_address TEXT,
-    passport TEXT
-);
+  i int;
+  sid int;
+  pid int;
+  clid int;
 
-CREATE TABLE student_parents (
-    student_id INTEGER NOT NULL,
-    parent_id INTEGER NOT NULL,
-    relationship VARCHAR(50),
+BEGIN
+  FOR i IN 1..30 LOOP
 
-    PRIMARY KEY (student_id, parent_id),
+    SELECT class_id INTO clid
+    FROM classes
+    WHERE class_number=7
+      AND class_letter=CASE WHEN i<=15 THEN 'А' ELSE 'Б' END;
 
-    CONSTRAINT fk_student_parent_student
-        FOREIGN KEY (student_id)
-        REFERENCES students(student_id)
-        ON DELETE CASCADE,
+    INSERT INTO students
+    (last_name,first_name,middle_name,gender,birth_date,phone,
+     registration_address,residence_address,birth_certificate,class_id)
+    VALUES
+    (
+      surnames[i],
+      names[i],
+      mids[i],
+      CASE WHEN i%2=0 THEN 'Ж' ELSE 'М' END,
+      DATE '2012-01-01'+(i*9),
+      '+7-903-'||LPAD(i::text,3,'0')||'-00-01',
+      'г. Москва, ул. Учебная, д. '||i,
+      'г. Москва, ул. Учебная, д. '||i,
+      'VII-'||LPAD(i::text,6,'0'),
+      clid
+    )
+    RETURNING student_id INTO sid;
 
-    CONSTRAINT fk_student_parent_parent
-        FOREIGN KEY (parent_id)
-        REFERENCES parents(parent_id)
-        ON DELETE CASCADE
-);
+    INSERT INTO parents
+    (last_name,first_name,middle_name,birth_date,phone,education,
+     workplace,registration_address,residence_address,passport)
+    VALUES
+    (
+      surnames[i],
+      parent_first[i],
+      'Родитель '||i,
+      DATE '1980-01-01'+(i*30),
+      '+7-904-'||LPAD(i::text,3,'0')||'-00-02',
+      'Высшее',
+      'Организация №'||i,
+      'г. Москва, ул. Семейная, д. '||i,
+      'г. Москва, ул. Семейная, д. '||i,
+      '45 20 '||LPAD((200000+i)::text,6,'0')
+    )
+    RETURNING parent_id INTO pid;
 
-CREATE TABLE lessons (
-    lesson_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    lesson_date DATE NOT NULL,
-    start_time TIME NOT NULL,
-    end_time TIME NOT NULL,
-    classroom_id INTEGER NOT NULL,
-    subject_id INTEGER NOT NULL,
-    class_id INTEGER NOT NULL,
-    employee_id INTEGER NOT NULL,
+    INSERT INTO student_parents(student_id,parent_id,relationship)
+    VALUES(sid,pid,CASE WHEN i%2=0 THEN 'мать' ELSE 'отец' END);
 
-    CONSTRAINT fk_lesson_classroom
-        FOREIGN KEY (classroom_id)
-        REFERENCES classrooms(classroom_id),
+  END LOOP;
+END $$;
 
-    CONSTRAINT fk_lesson_subject
-        FOREIGN KEY (subject_id)
-        REFERENCES subjects(subject_id),
+INSERT INTO lessons
+(lesson_date,start_time,end_time,classroom_id,
+ subject_id,class_id,employee_id)
+SELECT
+  DATE '2026-09-01' + d.day_no,
+  TIME '08:30' + (t.slot_no-1)*INTERVAL '1 hour 10 minutes',
+  TIME '09:15' + (t.slot_no-1)*INTERVAL '1 hour 10 minutes',
+  cr.classroom_id,
+  s.subject_id,
+  c.class_id,
+  s.teacher_id
+FROM classes c
+CROSS JOIN generate_series(0,4) AS d(day_no)
+CROSS JOIN generate_series(1,2) AS t(slot_no)
+JOIN subjects s
+ON s.subject_id = (
+  SELECT subject_id
+  FROM subjects
+  ORDER BY subject_id
+  OFFSET (
+    (d.day_no*2+t.slot_no+
+     CASE WHEN c.class_letter='Б' THEN 3 ELSE 0 END) % 10
+  )
+  LIMIT 1
+)
+JOIN classrooms cr
+ON cr.room_number =
+  CASE
+    WHEN s.subject_name='Физическая культура' THEN 'Спортзал'
+    WHEN s.subject_name='Информатика' THEN '203'
+    WHEN s.subject_name IN ('Математика','Физика') THEN '201'
+    ELSE '202'
+  END;
 
-    CONSTRAINT fk_lesson_class
-        FOREIGN KEY (class_id)
-        REFERENCES classes(class_id),
 
-    CONSTRAINT fk_lesson_employee
-        FOREIGN KEY (employee_id)
-        REFERENCES employees(employee_id),
+INSERT INTO journal
+(lesson_id,student_id,attendance,grade,comment)
+SELECT
+  l.lesson_id,
+  s.student_id,
+  CASE
+    WHEN (l.lesson_id+s.student_id)%17=0 THEN 'Отсутствовал'
+    ELSE 'Присутствовал'
+  END,
+  CASE
+    WHEN (l.lesson_id+s.student_id)%17=0 THEN NULL
+    ELSE (2+((l.lesson_id+s.student_id)%4))::NUMERIC(5,2)
+  END,
+  CASE
+    WHEN (l.lesson_id+s.student_id)%17=0 THEN 'Отсутствие на занятии'
+    ELSE 'Работа на уроке выполнена'
+  END
+FROM lessons l
+JOIN students s ON s.class_id=l.class_id;
 
-    CONSTRAINT chk_lesson_time
-        CHECK (end_time > start_time)
-);
 
-CREATE TABLE journal (
-    journal_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    lesson_id INTEGER NOT NULL,
-    student_id INTEGER NOT NULL,
-    attendance VARCHAR(30),
-    grade NUMERIC(4, 2)
-        CHECK (grade IS NULL OR (grade >= 0 AND grade <= 100)),
-    comment TEXT,
-
-    CONSTRAINT fk_journal_lesson
-        FOREIGN KEY (lesson_id)
-        REFERENCES lessons(lesson_id)
-        ON DELETE CASCADE,
-
-    CONSTRAINT fk_journal_student
-        FOREIGN KEY (student_id)
-        REFERENCES students(student_id)
-        ON DELETE CASCADE,
-
-    CONSTRAINT uq_journal_student_lesson
-        UNIQUE (lesson_id, student_id)
-);
+COMMIT;
